@@ -1,0 +1,26 @@
+{
+  "name": "product-cost-calculator",
+  "version": "1.0.0",
+  "description": "Full-stack web app that calculates and simulates product cost from a multi-level Bill of Materials (BOM).",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "dev": "tsx watch src/server.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "reset-db": "tsx src/resetDb.ts"
+  },
+  "keywords": ["bom", "product-costing", "express", "typescript", "sqlite"],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.1.0",
+    "sql.js": "^1.13.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^22.15.0",
+    "@types/sql.js": "^1.4.9",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.0"
+  }
+}

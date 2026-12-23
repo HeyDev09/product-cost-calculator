@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Cost Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Product Cost Calculator</h1>
+    <p class="subtitle">Multi-level BOM cost roll-up and what-if simulation</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="cost">Cost &amp; Simulation</button>
+    <button class="tab" data-tab="parts">Parts &amp; BOM</button>
+  </nav>
+
+  <div id="message" class="message hidden"></div>
+
+  <!-- ============ TAB 1: COST & SIMULATION ============ -->
+  <main id="tab-cost">
+    <section class="card controls">
+      <label>Product
+        <select id="product-select"></select>
+      </label>
+      <label>Labour rate (₹/hour)
+        <input id="labour-rate" type="number" min="0" step="1" />
+      </label>
+      <label>Overhead (% of material + labour)
+        <input id="overhead-pct" type="number" min="0" step="0.5" />
+      </label>
+      <button id="save-settings" class="secondary">Save rates</button>
+    </section>
+
+    <section class="summary" id="summary"></section>
+
+    <section class="card">
+      <h2>Cost split</h2>
+      <div id="split-bar" class="split-bar"></div>
+      <div class="legend">
+        <span><i class="sw material"></i>Material</span>
+        <span><i class="sw labour"></i>Labour</span>
+        <span><i class="sw overhead"></i>Overhead</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Bill of Materials (exploded)</h2>
+      <p class="hint">Quantities are per one finished product. A part used in several sub-assemblies appears once per place it is used.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Part</th><th>Name</th><th class="num">Qty / product</th>
+              <th class="num">Unit price</th><th class="num">Material ₹</th><th class="num">Labour ₹</th>
+            </tr>
+          </thead>
+          <tbody id="bom-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>What-if simulation</h2>
+      <p class="hint">Try changes here. Nothing is saved; the real data stays the same.</p>
+
+      <div class="whatif-grid">
+        <div>
+          <h3>Material price changes</h3>
+          <div id="price-rows"></div>
+          <button id="add-price-row" class="link">+ Change a material price</button>
+        </div>
+        <div>
+          <h3>Quantity changes</h3>
+          <div id="qty-rows"></div>
+          <button id="add-qty-row" class="link">+ Change a BOM quantity</button>
+        </div>
+        <div>
+          <h3>Rates and price</h3>
+          <label>Labour rate (₹/hour) <input id="sim-labour" type="number" min="0" placeholder="unchanged" /></label>
+          <label>Overhead % <input id="sim-overhead" type="number" min="0" placeholder="unchanged" /></label>
+          <label>Selling price (₹) <input id="sim-price" type="number" min="0" placeholder="unchanged" /></label>
+        </div>
+      </div>
+      <button id="run-sim" class="primary">Run simulation</button>
+
+      <div id="sim-result" class="hidden">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th></th><th class="num">Current</th><th class="num">Scenario</th><th class="num">Change</th></tr></thead>
+            <tbody id="sim-body"></tbody>
+          </table>
+        </div>
+        <div id="sim-chart" class="bar-chart"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ TAB 2: PARTS & BOM ============ -->
+  <main id="tab-parts" class="hidden">
+    <section class="card">
+      <h2>Parts</h2>
+      <p class="hint">Edit a price or labour time and press Save. Assemblies get their material cost from their BOM.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Kind</th><th class="num">Material ₹</th><th class="num">Labour min</th><th class="num">Selling ₹</th><th></th></tr>
+          </thead>
+          <tbody id="parts-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card two-col">
+      <form id="add-part-form">
+        <h2>Add a part</h2>
+        <label>ID <input name="id" required placeholder="e.g. HEADREST" /></label>
+        <label>Name <input name="name" required placeholder="e.g. Headrest" /></label>
+        <label>Kind
+          <select name="kind">
+            <option value="purchased">Purchased</option>
+            <option value="assembly">Assembly</option>
+          </select>
+        </label>
+        <label>Material cost ₹ <input name="materialCost" type="number" min="0" step="0.01" value="0" /></label>
+        <label>Labour minutes <input name="labourMinutes" type="number" min="0" step="0.5" value="0" /></label>
+        <button class="primary">Add part</button>
+      </form>
+
+      <form id="add-bom-form">
+        <h2>Add a BOM line</h2>
+        <label>Assembly (parent) <select name="parentId" id="bom-parent"></select></label>
+        <label>Child part <select name="childId" id="bom-child"></select></label>
+        <label>Quantity <input name="quantity" type="number" min="0.001" step="0.001" value="1" /></label>
+        <button class="primary">Add to BOM</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
